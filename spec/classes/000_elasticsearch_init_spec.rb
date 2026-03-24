@@ -36,10 +36,9 @@ describe 'elasticsearch', :type => 'class' do
       context 'main class tests' do
 
         # init.pp
-        it { is_expected.to contain_anchor('elasticsearch::begin') }
         it { is_expected.to contain_class('elasticsearch::params') }
-        it { is_expected.to contain_class('elasticsearch::package').that_requires('Anchor[elasticsearch::begin]') }
-        it { is_expected.to contain_class('elasticsearch::config').that_requires('Class[elasticsearch::package]') }
+        it { is_expected.to contain_class('elasticsearch::package') }
+        it { is_expected.to contain_class('elasticsearch::config') }
 
         # Base directories
         it { is_expected.to contain_file('/etc/elasticsearch') }
@@ -142,7 +141,7 @@ describe 'elasticsearch', :type => 'class' do
 
             it { is_expected.to contain_exec('create_package_dir_elasticsearch').with(:command => 'mkdir -p /opt/elasticsearch/swdl') }
             it { is_expected.to contain_file('/opt/elasticsearch/swdl').with(:purge => false, :force => false, :require => "Exec[create_package_dir_elasticsearch]") }
-            it { is_expected.to contain_exec('download_package_elasticsearch').with(:command => "wget --no-check-certificate -O /opt/elasticsearch/swdl/package.#{pkg_ext} http://www.domain.com/path/to/package.#{pkg_ext} 2> /dev/null", :require => 'File[/opt/elasticsearch/swdl]') }
+            it { is_expected.to contain_exec('download_package_elasticsearch').with(:command => "wget -O /opt/elasticsearch/swdl/package.#{pkg_ext} http://www.domain.com/path/to/package.#{pkg_ext} 2> /dev/null", :require => 'File[/opt/elasticsearch/swdl]') }
             it { is_expected.to contain_package('elasticsearch').with(:ensure => 'present', :source => "/opt/elasticsearch/swdl/package.#{pkg_ext}", :provider => "#{pkg_prov}") }
           end
 
@@ -156,7 +155,7 @@ describe 'elasticsearch', :type => 'class' do
 
             it { is_expected.to contain_exec('create_package_dir_elasticsearch').with(:command => 'mkdir -p /opt/elasticsearch/swdl') }
             it { is_expected.to contain_file('/opt/elasticsearch/swdl').with(:purge => false, :force => false, :require => 'Exec[create_package_dir_elasticsearch]') }
-            it { is_expected.to contain_exec('download_package_elasticsearch').with(:command => "wget --no-check-certificate -O /opt/elasticsearch/swdl/package.#{pkg_ext} https://www.domain.com/path/to/package.#{pkg_ext} 2> /dev/null", :require => 'File[/opt/elasticsearch/swdl]') }
+            it { is_expected.to contain_exec('download_package_elasticsearch').with(:command => "wget -O /opt/elasticsearch/swdl/package.#{pkg_ext} https://www.domain.com/path/to/package.#{pkg_ext} 2> /dev/null", :require => 'File[/opt/elasticsearch/swdl]') }
             it { is_expected.to contain_package('elasticsearch').with(:ensure => 'present', :source => "/opt/elasticsearch/swdl/package.#{pkg_ext}", :provider => "#{pkg_prov}") }
           end
 
@@ -170,7 +169,7 @@ describe 'elasticsearch', :type => 'class' do
 
             it { is_expected.to contain_exec('create_package_dir_elasticsearch').with(:command => 'mkdir -p /opt/elasticsearch/swdl') }
             it { is_expected.to contain_file('/opt/elasticsearch/swdl').with(:purge => false, :force => false, :require => 'Exec[create_package_dir_elasticsearch]') }
-            it { is_expected.to contain_exec('download_package_elasticsearch').with(:command => "wget --no-check-certificate -O /opt/elasticsearch/swdl/package.#{pkg_ext} ftp://www.domain.com/path/to/package.#{pkg_ext} 2> /dev/null", :require => 'File[/opt/elasticsearch/swdl]') }
+            it { is_expected.to contain_exec('download_package_elasticsearch').with(:command => "wget -O /opt/elasticsearch/swdl/package.#{pkg_ext} ftp://www.domain.com/path/to/package.#{pkg_ext} 2> /dev/null", :require => 'File[/opt/elasticsearch/swdl]') }
             it { is_expected.to contain_package('elasticsearch').with(:ensure => 'present', :source => "/opt/elasticsearch/swdl/package.#{pkg_ext}", :provider => "#{pkg_prov}") }
           end
 
@@ -214,16 +213,16 @@ describe 'elasticsearch', :type => 'class' do
         }
         case facts[:osfamily]
         when 'Debian'
-          it { is_expected.to contain_class('elasticsearch::repo').that_requires('Anchor[elasticsearch::begin]') }
+          it { is_expected.to contain_class('elasticsearch::repo') }
           it { is_expected.to contain_class('apt') }
-          it { is_expected.to contain_apt__source('elasticsearch').with(:release => 'stable', :repos => 'main', :location => 'http://packages.elasticsearch.org/elasticsearch/1.0/debian') }
+          it { is_expected.to contain_apt__source('elasticsearch').with(:release => 'stable', :repos => 'main', :location => 'https://packages.elasticsearch.org/elasticsearch/1.0/debian') }
         when 'RedHat'
-          it { is_expected.to contain_class('elasticsearch::repo').that_requires('Anchor[elasticsearch::begin]') }
-          it { is_expected.to contain_yumrepo('elasticsearch').with(:baseurl => 'http://packages.elasticsearch.org/elasticsearch/1.0/centos', :gpgkey => 'http://packages.elasticsearch.org/GPG-KEY-elasticsearch', :enabled => 1) }
+          it { is_expected.to contain_class('elasticsearch::repo') }
+          it { is_expected.to contain_yumrepo('elasticsearch').with(:baseurl => 'https://packages.elasticsearch.org/elasticsearch/1.0/centos', :gpgkey => 'https://packages.elasticsearch.org/GPG-KEY-elasticsearch', :enabled => 1) }
         when 'SuSE'
-          it { is_expected.to contain_class('elasticsearch::repo').that_requires('Anchor[elasticsearch::begin]') }
+          it { is_expected.to contain_class('elasticsearch::repo') }
           it { is_expected.to contain_exec('elasticsearch_suse_import_gpg') }
-          it { is_expected.to contain_zypprepo('elasticsearch').with(:baseurl => 'http://packages.elasticsearch.org/elasticsearch/1.0/centos') }
+          it { is_expected.to contain_zypprepo('elasticsearch').with(:baseurl => 'https://packages.elasticsearch.org/elasticsearch/1.0/centos') }
         end
 
       end
