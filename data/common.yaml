@@ -1,0 +1,9 @@
+---
+elasticsearch::ensure: 'present'
+elasticsearch::autoupgrade: false
+elasticsearch::status: 'enabled'
+elasticsearch::restart_on_change: true
+elasticsearch::purge_configdir: false
+elasticsearch::purge_package_dir: false
+elasticsearch::package_dl_timeout: 600
+elasticsearch::default_logging_level: 'INFO'

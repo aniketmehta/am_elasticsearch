@@ -45,21 +45,21 @@ class elasticsearch::config {
 
     file { $elasticsearch::configdir:
       ensure => directory,
-      mode   => '0644'
+      mode   => '0755'
     }
 
-    file { $elasticsearch::params::logdir:
+    file { $elasticsearch::logdir:
       ensure  => 'directory',
-      group   => undef,
-      mode    => '0644',
+      group   => $elasticsearch::elasticsearch_group,
+      mode    => '0750',
       recurse => true
     }
 
-    file { $elasticsearch::params::homedir:
+    file { $elasticsearch::homedir:
       ensure  => 'directory'
     }
 
-    file { "${elasticsearch::params::homedir}/bin":
+    file { "${elasticsearch::homedir}/bin":
       ensure  => 'directory',
       recurse => true,
       mode    => '0755'
@@ -79,10 +79,10 @@ class elasticsearch::config {
       recurse => true
     }
 
-    if $elasticsearch::params::pid_dir {
-      file { $elasticsearch::params::pid_dir:
+    if $elasticsearch::pid_dir {
+      file { $elasticsearch::pid_dir:
         ensure  => 'directory',
-        group   => undef,
+        group   => $elasticsearch::elasticsearch_group,
         recurse => true
       }
     }
@@ -94,7 +94,7 @@ class elasticsearch::config {
 
     file { "${elasticsearch::configdir}/templates_import":
       ensure  => 'directory',
-      mode    => '0644',
+      mode    => '0755',
       require => [ Exec['mkdir_templates_elasticsearch'] ]
     }
 
@@ -106,7 +106,7 @@ class elasticsearch::config {
       ensure => 'absent'
     }
 
-    file { "${elasticsearch::params::defaults_location}/elasticsearch":
+    file { "${elasticsearch::defaults_location}/elasticsearch":
       ensure => 'absent'
     }
 

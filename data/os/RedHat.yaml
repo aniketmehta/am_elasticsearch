@@ -1,0 +1,12 @@
+---
+elasticsearch::package:
+  - 'elasticsearch'
+elasticsearch::service_name: 'elasticsearch'
+elasticsearch::service_hasrestart: true
+elasticsearch::service_hasstatus: true
+elasticsearch::service_pattern: 'elasticsearch'
+elasticsearch::defaults_location: '/etc/sysconfig'
+elasticsearch::pid_dir: '/var/run/elasticsearch'
+elasticsearch::init_template_name: 'elasticsearch.RedHat.erb'
+elasticsearch::service_providers:
+  - 'init'

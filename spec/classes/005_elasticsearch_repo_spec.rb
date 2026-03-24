@@ -21,7 +21,7 @@ describe 'elasticsearch', :type => 'class' do
         :repo_version => '1.3'
       } end
 
-      it { should contain_class('elasticsearch::repo').that_requires('Anchor[elasticsearch::begin]') }
+      it { is_expected.to contain_class('elasticsearch::repo').that_requires('Anchor[elasticsearch::begin]') }
     end
 
 
@@ -34,8 +34,8 @@ describe 'elasticsearch', :type => 'class' do
         :repo_stage => 'setup'
       } end
 
-      it { should contain_stage('setup') }
-      it { should contain_class('elasticsearch::repo').with(:stage => 'setup') }
+      it { is_expected.to contain_stage('setup') }
+      it { is_expected.to contain_class('elasticsearch::repo').with(:stage => 'setup') }
 
     end
 

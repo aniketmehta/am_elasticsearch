@@ -65,6 +65,16 @@ define elasticsearch::template(
     fail("\"${port}\" is not an integer")
   }
 
+  # Validate template name to prevent command injection
+  if $name !~ /\A[a-zA-Z0-9_\-\.]+\z/ {
+    fail("\"${name}\" is not a valid template name. Only alphanumeric characters, underscores, hyphens, and dots are allowed.")
+  }
+
+  # Validate host to prevent command injection
+  if $host !~ /\A[a-zA-Z0-9_\-\.]+\z/ {
+    fail("\"${host}\" is not a valid host value. Only alphanumeric characters, underscores, hyphens, and dots are allowed.")
+  }
+
   Exec {
     path      => [ '/bin', '/usr/bin', '/usr/local/bin' ],
     cwd       => '/',
@@ -97,7 +107,7 @@ define elasticsearch::template(
   # Delete the existing template
   # First check if it exists of course
   exec { "delete_template_${name}":
-    command     => "curl -s -XDELETE ${es_url}",
+    command     => "curl -s -XDELETE '${es_url}'",
     onlyif      => "test $(curl -s '${es_url}?pretty=true' | wc -l) -gt 1",
     notify      => $insert_notify,
     refreshonly => true
@@ -134,7 +144,7 @@ define elasticsearch::template(
     }
 
     exec { "insert_template_${name}":
-      command     => "curl -sL -w \"%{http_code}\\n\" -XPUT ${es_url} -d @${elasticsearch::configdir}/templates_import/elasticsearch-template-${name}.json -o /dev/null | egrep \"(200|201)\" > /dev/null",
+      command     => "curl -sL -w \"%{http_code}\\n\" -XPUT '${es_url}' -d @'${elasticsearch::configdir}/templates_import/elasticsearch-template-${name}.json' -o /dev/null | egrep \"(200|201)\" > /dev/null",
       unless      => "test $(curl -s '${es_url}?pretty=true' | wc -l) -gt 1",
       refreshonly => true,
       loglevel    => 'debug'

@@ -104,7 +104,7 @@ class elasticsearch::package {
         ftp, https, http: {
 
           exec { 'download_package_elasticsearch':
-            command => "${elasticsearch::params::download_tool} ${pkg_source} ${elasticsearch::package_url} 2> /dev/null",
+            command => "${elasticsearch::download_tool} ${pkg_source} ${elasticsearch::package_url} 2> /dev/null",
             creates => $pkg_source,
             timeout => $elasticsearch::package_dl_timeout,
             require => File[$package_dir],
@@ -148,7 +148,7 @@ class elasticsearch::package {
   } else {
 
     $pkg_source = undef
-    if ($::operatingsystem == 'OpenSuSE') {
+    if ($facts['os']['name'] == 'OpenSuSE') {
       $pkg_provider = 'rpm'
     } else {
       $pkg_provider = undef

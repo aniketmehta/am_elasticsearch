@@ -1,0 +1,3 @@
+---
+elasticsearch::init_template_name: 'elasticsearch.systemd.erb'
+elasticsearch::service_providers: 'systemd'

@@ -1,0 +1,12 @@
+---
+elasticsearch::elasticsearch_user: 'elasticsearch'
+elasticsearch::elasticsearch_group: 'elasticsearch'
+elasticsearch::download_tool: 'wget -O'
+elasticsearch::configdir: '/etc/elasticsearch'
+elasticsearch::logdir: '/var/log/elasticsearch'
+elasticsearch::package_dir: '/opt/elasticsearch/swdl'
+elasticsearch::installpath: '/opt/elasticsearch'
+elasticsearch::homedir: '/usr/share/elasticsearch'
+elasticsearch::plugindir: '/usr/share/elasticsearch/plugins'
+elasticsearch::plugintool: '/usr/share/elasticsearch/bin/plugin'
+elasticsearch::datadir: '/usr/share/elasticsearch/data'

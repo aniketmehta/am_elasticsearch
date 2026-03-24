@@ -1,5 +1,4 @@
 require 'beaker-rspec'
-require 'pry'
 require 'securerandom'
 
 def test_settings
@@ -10,7 +9,7 @@ RSpec.configure do |c|
   c.add_setting :test_settings, :default => {}
 end
 
-files_dir = ENV['files_dir'] || '/home/jenkins/puppet'
+files_dir = ENV['files_dir'] || '/tmp/puppet-elasticsearch'
 
 proxy_host = ENV['BEAKER_PACKAGE_PROXY'] || ''
 
@@ -28,41 +27,24 @@ end
 
 hosts.each do |host|
   # Install Puppet
-  if host.is_pe?
-    install_pe
-  else
-    puppetversion = ENV['VM_PUPPET_VERSION']
-    on host, "#{gem_proxy} gem install puppet --no-ri --no-rdoc --version '~> #{puppetversion}'"
-    on host, "mkdir -p #{host['distmoduledir']}"
+  install_puppet_agent_on(host)
+  on host, "mkdir -p #{host['distmoduledir']}"
 
-    if fact('osfamily') == 'Suse'
-      install_package host, 'rubygems ruby-devel augeas-devel libxml2-devel'
-      on host, "#{gem_proxy} gem install ruby-augeas --no-ri --no-rdoc"
-    end
-
+  if fact('osfamily') == 'Suse'
+    install_package host, 'rubygems ruby-devel augeas-devel libxml2-devel'
+    on host, "#{gem_proxy} gem install ruby-augeas --no-ri --no-rdoc"
   end
 
   case fact('osfamily')
     when 'RedHat'
-      scp_to(host, "#{files_dir}/elasticsearch-1.3.1.noarch.rpm", '/tmp/elasticsearch-1.3.1.noarch.rpm')
+      scp_to(host, "#{files_dir}/elasticsearch-8.12.0-x86_64.rpm", '/tmp/elasticsearch-8.12.0-x86_64.rpm')
     when 'Debian'
-      case fact('lsbmajdistrelease')
-        when '6'
-          scp_to(host, "#{files_dir}/elasticsearch-1.1.0.deb", '/tmp/elasticsearch-1.1.0.deb')
-        else
-          scp_to(host, "#{files_dir}/elasticsearch-1.3.1.deb", '/tmp/elasticsearch-1.3.1.deb')
-      end
+      scp_to(host, "#{files_dir}/elasticsearch-8.12.0-amd64.deb", '/tmp/elasticsearch-8.12.0-amd64.deb')
     when 'Suse'
-      case fact('operatingsystem')
-        when 'OpenSuSE'
-          scp_to(host, "#{files_dir}/elasticsearch-1.1.0.noarch.rpm", '/tmp/elasticsearch-1.1.0.noarch.rpm')
-        else
-          scp_to(host, "#{files_dir}/elasticsearch-1.3.1.noarch.rpm", '/tmp/elasticsearch-1.3.1.noarch.rpm')
-      end
+      scp_to(host, "#{files_dir}/elasticsearch-8.12.0-x86_64.rpm", '/tmp/elasticsearch-8.12.0-x86_64.rpm')
   end
 
   # on debian/ubuntu nodes ensure we get the latest info
-  # Can happen we have stalled data in the images
   if fact('osfamily') == 'Debian'
     on host, "apt-get update"
   end
@@ -83,18 +65,14 @@ RSpec.configure do |c|
     hosts.each do |host|
 
       copy_hiera_data_to(host, 'spec/fixtures/hiera/hieradata/')
-      on host, puppet('module','install','puppetlabs-java'), { :acceptable_exit_codes => [0,1] }
+      on host, puppet('module', 'install', 'puppetlabs-java'), { :acceptable_exit_codes => [0, 1] }
+      on host, puppet('module', 'install', 'puppetlabs-stdlib'), { :acceptable_exit_codes => [0, 1] }
 
-      if ( host.is_pe? && host['pe_ver'] >= '3.7.0' ) || ! host.is_pe?
-        scp_to(host, "#{files_dir}/puppetlabs-stdlib-3.2.0.tar.gz", '/tmp/puppetlabs-stdlib-3.2.0.tar.gz')
-        on host, puppet('module','install','/tmp/puppetlabs-stdlib-3.2.0.tar.gz'), { :acceptable_exit_codes => [0,1] }
-      end
       if fact('osfamily') == 'Debian'
-        scp_to(host, "#{files_dir}/puppetlabs-apt-1.4.2.tar.gz", '/tmp/puppetlabs-apt-1.4.2.tar.gz')
-        on host, puppet('module','install','/tmp/puppetlabs-apt-1.4.2.tar.gz'), { :acceptable_exit_codes => [0,1] }
+        on host, puppet('module', 'install', 'puppetlabs-apt'), { :acceptable_exit_codes => [0, 1] }
       end
       if fact('osfamily') == 'Suse'
-        on host, puppet('module','install','darin-zypprepo'), { :acceptable_exit_codes => [0,1] }
+        on host, puppet('module', 'install', 'darin-zypprepo'), { :acceptable_exit_codes => [0, 1] }
       end
 
     end

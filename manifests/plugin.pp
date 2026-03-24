@@ -61,12 +61,12 @@
 # * Richard Pijnenburg <mailto:richard.pijnenburg@elasticsearch.com>
 #
 define elasticsearch::plugin(
-    $module_dir,
-    $instances,
-    $ensure      = 'present',
-    $url         = '',
-    $proxy_host  = undef,
-    $proxy_port  = undef,
+    String                    $module_dir,
+    Variant[String, Array]    $instances,
+    String                    $ensure      = 'present',
+    String                    $url         = '',
+    Optional[String]          $proxy_host  = undef,
+    Optional[Integer]         $proxy_port  = undef,
 ) {
 
   include elasticsearch
@@ -85,7 +85,7 @@ define elasticsearch::plugin(
   }
 
   if ($module_dir != '') {
-      validate_string($module_dir)
+      # Type checking handled by parameter declaration
   } else {
       fail("module_dir undefined for plugin ${name}")
   }
@@ -97,7 +97,6 @@ define elasticsearch::plugin(
   }
 
   if ($url != '') {
-    validate_string($url)
     $install_cmd = "${elasticsearch::plugintool}${proxy} -install ${name} -url ${url}"
     $exec_rets = [0,1]
   } else {

@@ -1,6 +1,6 @@
-#Elasticsearch Puppet module
+# Elasticsearch Puppet module
 
-[![Build Status](https://travis-ci.org/elasticsearch/puppet-elasticsearch.png?branch=master)](https://travis-ci.org/elasticsearch/puppet-elasticsearch)
+[![CI](https://github.com/aniketmehta/am_elasticsearch/actions/workflows/ci.yml/badge.svg)](https://github.com/aniketmehta/am_elasticsearch/actions/workflows/ci.yml)
 
 ####Table of Contents
 
@@ -460,20 +460,16 @@ class { 'elasticsearch':
 
 ##Limitations
 
-This module has been built on and tested against Puppet 3.2 and higher.
+This module requires Puppet 7 or higher.
 
 The module has been tested on:
 
-* Debian 6/7
-* CentOS 6
-* Ubuntu 12.04, 14.04
-* OpenSuSE 13.x
-
-Other distro's that have been reported to work:
-
-* RHEL 6
-* OracleLinux 6
-* Scientific 6
+* RedHat/CentOS 7, 8, 9
+* Debian 10, 11, 12
+* Ubuntu 20.04, 22.04, 24.04
+* OpenSuSE 15
+* OracleLinux 7, 8, 9
+* Scientific 7
 
 Testing on other platforms has been light and cannot be guaranteed.
 

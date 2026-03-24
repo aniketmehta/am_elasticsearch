@@ -69,17 +69,17 @@
 # * Richard Pijnenburg <mailto:richard.pijnenburg@elasticsearch.com>
 #
 define elasticsearch::instance(
-  $ensure             = $elasticsearch::ensure,
-  $status             = $elasticsearch::status,
-  $config             = undef,
-  $configdir          = undef,
-  $datadir            = undef,
-  $logging_file       = undef,
-  $logging_config     = undef,
-  $logging_template   = undef,
-  $logging_level      = $elasticsearch::default_logging_level,
-  $init_defaults      = undef,
-  $init_defaults_file = undef
+  String                          $ensure             = $elasticsearch::ensure,
+  String                          $status             = $elasticsearch::status,
+  Optional[Hash]                  $config             = undef,
+  Optional[String]                $configdir          = undef,
+  Optional[Variant[String,Array]] $datadir            = undef,
+  Optional[String]                $logging_file       = undef,
+  Optional[Hash]                  $logging_config     = undef,
+  Optional[String]                $logging_template   = undef,
+  String                          $logging_level      = $elasticsearch::default_logging_level,
+  Optional[Hash]                  $init_defaults      = undef,
+  Optional[String]                $init_defaults_file = undef
 ) {
 
   require elasticsearch::params
@@ -117,25 +117,24 @@ define elasticsearch::instance(
     if ($config == undef) {
       $instance_config = {}
     } else {
-      validate_hash($config)
       $instance_config = $config
     }
 
-    if(has_key($instance_config, 'node.name')) {
+    if('node.name' in $instance_config) {
       $instance_node_name = {}
-    } elsif(has_key($instance_config,'node')) {
-      if(has_key($instance_config['node'], 'name')) {
+    } elsif('node' in $instance_config) {
+      if('name' in $instance_config['node']) {
         $instance_node_name = {}
       } else {
-        $instance_node_name = { 'node.name' => "${::hostname}-${name}" }
+        $instance_node_name = { 'node.name' => "${facts['networking']['hostname']}-${name}" }
       }
     } else {
-      $instance_node_name = { 'node.name' => "${::hostname}-${name}" }
+      $instance_node_name = { 'node.name' => "${facts['networking']['hostname']}-${name}" }
     }
 
     # String or array for data dir(s)
     if ($datadir == undef) {
-      if (is_array($elasticsearch::datadir)) {
+      if ($elasticsearch::datadir =~ Array) {
         $instance_datadir = array_suffix($elasticsearch::datadir, "/${name}")
       } else {
         $instance_datadir = "${elasticsearch::datadir}/${name}"
@@ -153,13 +152,13 @@ define elasticsearch::instance(
       $logging_content = undef
     } else {
 
-      if(is_hash($elasticsearch::logging_config)) {
+      if($elasticsearch::logging_config =~ Hash) {
         $main_logging_config = $elasticsearch::logging_config
       } else {
         $main_logging_config = { }
       }
 
-      if(is_hash($logging_config)) {
+      if($logging_config =~ Hash) {
         $instance_logging_config = $logging_config
       } else {
         $instance_logging_config = { }
@@ -181,10 +180,10 @@ define elasticsearch::instance(
       $main_config = { }
     }
 
-    if(has_key($instance_config, 'path.data')) {
+    if('path.data' in $instance_config) {
       $instance_datadir_config = { 'path.data' => $instance_datadir }
-    } elsif(has_key($instance_config, 'path')) {
-      if(has_key($instance_config['path'], 'data')) {
+    } elsif('path' in $instance_config) {
+      if('data' in $instance_config['path']) {
         $instance_datadir_config = { 'path' => { 'data' => $instance_datadir } }
       } else {
         $instance_datadir_config = { 'path.data' => $instance_datadir }
@@ -193,7 +192,7 @@ define elasticsearch::instance(
       $instance_datadir_config = { 'path.data' => $instance_datadir }
     }
 
-    if(is_array($instance_datadir)) {
+    if($instance_datadir =~ Array) {
       $dirs = join($instance_datadir, ' ')
     } else {
       $dirs = $instance_datadir
@@ -209,8 +208,8 @@ define elasticsearch::instance(
     file { $instance_datadir:
       ensure  => 'directory',
       owner   => $elasticsearch::elasticsearch_user,
-      group   => undef,
-      mode    => '0644',
+      group   => $elasticsearch::elasticsearch_group,
+      mode    => '0755',
       require => [ Exec["mkdir_datadir_elasticsearch_${name}"], Class['elasticsearch::package'] ],
       before  => Elasticsearch::Service[$name]
     }
@@ -224,7 +223,7 @@ define elasticsearch::instance(
 
     file { $instance_configdir:
       ensure  => 'directory',
-      mode    => '0644',
+      mode    => '0755',
       purge   => $elasticsearch::purge_configdir,
       force   => $elasticsearch::purge_configdir,
       require => [ Exec["mkdir_configdir_elasticsearch_${name}"], Class['elasticsearch::package'] ],
@@ -250,7 +249,7 @@ define elasticsearch::instance(
       fail ('Only one of $init_defaults and $init_defaults_file should be defined')
     }
 
-    if (is_hash($elasticsearch::init_defaults)) {
+    if ($elasticsearch::init_defaults =~ Hash) {
       $global_init_defaults = $elasticsearch::init_defaults
     } else {
       $global_init_defaults = { }
@@ -258,7 +257,7 @@ define elasticsearch::instance(
 
     $instance_init_defaults_main = { 'CONF_DIR' => $instance_configdir, 'CONF_FILE' => "${instance_configdir}/elasticsearch.yml", 'LOG_DIR' => "/var/log/elasticsearch/${name}", 'ES_HOME' => '/usr/share/elasticsearch' }
 
-    if (is_hash($init_defaults)) {
+    if ($init_defaults =~ Hash) {
       $instance_init_defaults = $init_defaults
     } else {
       $instance_init_defaults = { }
@@ -298,7 +297,7 @@ define elasticsearch::instance(
     status             => $status,
     init_defaults      => $init_defaults_new,
     init_defaults_file => $init_defaults_file,
-    init_template      => "${module_name}/etc/init.d/${elasticsearch::params::init_template}",
+    init_template      => "${module_name}/etc/init.d/${elasticsearch::init_template_name}",
     require            => $require_service,
     before             => $before_service
   }
