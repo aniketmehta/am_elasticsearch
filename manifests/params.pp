@@ -82,10 +82,10 @@ class elasticsearch::params {
 
   case $::kernel {
     'Linux': {
-      $download_tool = 'wget --no-check-certificate -O'
+      $download_tool = 'wget -O'
     }
     'Darwin': {
-      $download_tool = 'curl --insecure -o'
+      $download_tool = 'curl -o'
     }
     default: {
       fail("\"${module_name}\" provides no download tool default value
