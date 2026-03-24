@@ -18,7 +18,9 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
 
     let :params do {
       :ensure => 'present',
-      :status => 'enabled'
+      :status => 'enabled',
+      :service_ensure => 'running',
+      :service_enable => true
     } end
 
     it { is_expected.to contain_elasticsearch__service__systemd('es-01') }
@@ -29,7 +31,9 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
   context "Remove service" do
 
     let :params do {
-      :ensure => 'absent'
+      :ensure => 'absent',
+      :service_ensure => 'stopped',
+      :service_enable => false
     } end
 
     it { is_expected.to contain_elasticsearch__service__systemd('es-01') }
@@ -40,7 +44,9 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
   context "unmanaged" do
     let :params do {
       :ensure => 'present',
-      :status => 'unmanaged'
+      :status => 'unmanaged',
+      :service_ensure => undef,
+      :service_enable => false
     } end
 
     it { is_expected.to contain_elasticsearch__service__systemd('es-01') }
@@ -56,6 +62,8 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
       let :params do {
         :ensure => 'present',
 	:status => 'enabled',
+	:service_ensure => 'running',
+	:service_enable => true,
 	:init_defaults_file => 'puppet:///path/to/initdefaultsfile'
       } end
 
@@ -66,6 +74,8 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
       let :params do {
         :ensure => 'present',
 	:status => 'enabled',
+	:service_ensure => 'running',
+	:service_enable => true,
 	:init_defaults => {'ES_HOME' => '/usr/share/elasticsearch' }
       } end
 
@@ -79,6 +89,8 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
         let :params do {
           :ensure => 'present',
 	  :status => 'enabled',
+	  :service_ensure => 'running',
+	  :service_enable => true,
 	  :init_defaults_file => 'puppet:///path/to/initdefaultsfile'
         } end
 
@@ -89,6 +101,8 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
         let :params do {
           :ensure => 'present',
   	  :status => 'enabled',
+  	  :service_ensure => 'running',
+  	  :service_enable => true,
   	  :init_defaults => {'ES_HOME' => '/usr/share/elasticsearch' }
         } end
 
@@ -106,6 +120,8 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
       let :params do {
         :ensure => 'present',
 	:status => 'enabled',
+	:service_ensure => 'running',
+	:service_enable => true,
 	:init_template => 'elasticsearch/etc/init.d/elasticsearch.systemd.erb'
       } end
 
@@ -118,6 +134,8 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
       let :params do {
         :ensure => 'present',
 	:status => 'enabled',
+	:service_ensure => 'running',
+	:service_enable => true,
 	:init_template => 'elasticsearch/etc/init.d/elasticsearch.systemd.erb'
       } end
 

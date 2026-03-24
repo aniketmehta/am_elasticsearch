@@ -188,29 +188,29 @@
 # * Richard Pijnenburg <mailto:richard.pijnenburg@elasticsearch.com>
 #
 class elasticsearch(
-  String                    $ensure                = $elasticsearch::params::ensure,
-  String                    $status                = $elasticsearch::params::status,
-  Boolean                   $restart_on_change     = $elasticsearch::params::restart_on_change,
-  Boolean                   $autoupgrade           = $elasticsearch::params::autoupgrade,
+  String                    $ensure                = 'present',
+  String                    $status                = 'enabled',
+  Boolean                   $restart_on_change     = true,
+  Boolean                   $autoupgrade           = false,
   Variant[String, Boolean]  $version               = false,
   String                    $package_provider      = 'package',
   Optional[String]          $package_url           = undef,
-  String                    $package_dir           = $elasticsearch::params::package_dir,
-  Variant[String, Array]    $package_name          = $elasticsearch::params::package,
-  Boolean                   $purge_package_dir     = $elasticsearch::params::purge_package_dir,
-  Integer                   $package_dl_timeout    = $elasticsearch::params::package_dl_timeout,
-  String                    $elasticsearch_user    = $elasticsearch::params::elasticsearch_user,
-  String                    $elasticsearch_group   = $elasticsearch::params::elasticsearch_group,
-  String                    $configdir             = $elasticsearch::params::configdir,
-  Boolean                   $purge_configdir       = $elasticsearch::params::purge_configdir,
+  String                    $package_dir,
+  Variant[String, Array]    $package_name,
+  Boolean                   $purge_package_dir     = false,
+  Integer                   $package_dl_timeout    = 600,
+  String                    $elasticsearch_user,
+  String                    $elasticsearch_group,
+  String                    $configdir,
+  Boolean                   $purge_configdir       = false,
   String                    $service_provider      = 'init',
   Optional[Hash]            $init_defaults         = undef,
   Optional[String]          $init_defaults_file    = undef,
   Optional[String]          $init_template         = undef,
   Optional[Hash]            $config                = undef,
-  Variant[String, Array]    $datadir               = $elasticsearch::params::datadir,
-  String                    $plugindir             = $elasticsearch::params::plugindir,
-  String                    $plugintool            = $elasticsearch::params::plugintool,
+  Variant[String, Array]    $datadir,
+  String                    $plugindir,
+  String                    $plugintool,
   Boolean                   $java_install          = false,
   Optional[String]          $java_package          = undef,
   Boolean                   $manage_repo           = false,
@@ -218,17 +218,27 @@ class elasticsearch(
   Optional[String]          $logging_file          = undef,
   Optional[Hash]            $logging_config        = undef,
   Optional[String]          $logging_template      = undef,
-  String                    $default_logging_level = $elasticsearch::params::default_logging_level,
+  String                    $default_logging_level = 'INFO',
   Variant[String, Boolean]  $repo_stage            = false,
   Optional[Hash]            $instances             = undef,
   Boolean                   $instances_hiera_merge = false,
   Optional[Hash]            $plugins               = undef,
-  Boolean                   $plugins_hiera_merge   = false
-) inherits elasticsearch::params {
+  Boolean                   $plugins_hiera_merge   = false,
+  # Internal parameters provided by Hiera data-in-modules
+  Variant[String, Array]    $service_providers,
+  Boolean                   $service_hasrestart    = true,
+  Boolean                   $service_hasstatus     = true,
+  String                    $service_pattern       = 'elasticsearch',
+  String                    $service_name          = 'elasticsearch',
+  Variant[String, Boolean]  $defaults_location,
+  String                    $init_template_name,
+  Variant[String, Boolean]  $pid_dir               = false,
+  String                    $logdir,
+  String                    $homedir,
+  String                    $download_tool,
+) {
 
-  anchor {'elasticsearch::begin': }
-  anchor {'elasticsearch::end': }
-
+  include elasticsearch::params
 
   #### Validate parameters
 
@@ -242,15 +252,15 @@ class elasticsearch(
     fail("\"${status}\" is not a valid status parameter value")
   }
 
-  if is_array($elasticsearch::params::service_providers) {
+  if $service_providers =~ Array {
     # Verify the service provider given is in the array
-    if ! ($service_provider in $elasticsearch::params::service_providers) {
+    if ! ($service_provider in $service_providers) {
       fail("\"${service_provider}\" is not a valid provider for \"${facts['os']['name']}\"")
     }
     $real_service_provider = $service_provider
   } else {
     # There is only one option so simply set it
-    $real_service_provider = $elasticsearch::params::service_providers
+    $real_service_provider = $service_providers
   }
 
   if ($package_url != undef and $version != false) {
@@ -266,10 +276,10 @@ class elasticsearch(
   #### Manage actions
 
   # package(s)
-  class { 'elasticsearch::package': }
+  contain elasticsearch::package
 
   # configuration
-  class { 'elasticsearch::config': }
+  contain elasticsearch::config
 
   # Hiera support for instances
   if $instances_hiera_merge == true {
@@ -279,7 +289,11 @@ class elasticsearch(
   }
 
   if $x_instances {
-    create_resources('elasticsearch::instance', $x_instances)
+    $x_instances.each |String $instance_name, Hash $instance_params| {
+      elasticsearch::instance { $instance_name:
+        * => $instance_params,
+      }
+    }
   }
 
   # Hiera support for plugins
@@ -290,35 +304,28 @@ class elasticsearch(
   }
 
   if $x_plugins {
-    create_resources('elasticsearch::plugin', $x_plugins)
+    $x_plugins.each |String $plugin_name, Hash $plugin_params| {
+      elasticsearch::plugin { $plugin_name:
+        * => $plugin_params,
+      }
+    }
   }
 
 
   if $java_install == true {
     # Install java
-    class { '::java':
-      package      => $java_package,
-      distribution => 'jre'
-    }
+    contain java
 
-    # ensure we first java java and then manage the service
-    Anchor['elasticsearch::begin']
-    -> Class['::java']
+    Class['java']
     -> Class['elasticsearch::package']
   }
 
   if ($manage_repo == true) {
 
     if ($repo_stage == false) {
-      # use anchor for ordering
+      contain elasticsearch::repo
 
-      # Set up repositories
-      class { 'elasticsearch::repo': }
-
-      # Ensure that we set up the repositories before trying to install
-      # the packages
-      Anchor['elasticsearch::begin']
-      -> Class['elasticsearch::repo']
+      Class['elasticsearch::repo']
       -> Class['elasticsearch::package']
 
     } else {
@@ -339,8 +346,7 @@ class elasticsearch(
   if $ensure == 'present' {
 
     # we need the software before configuring it
-    Anchor['elasticsearch::begin']
-    -> Class['elasticsearch::package']
+    Class['elasticsearch::package']
     -> Class['elasticsearch::config']
     -> Elasticsearch::Instance <| |>
     -> Elasticsearch::Template <| |>

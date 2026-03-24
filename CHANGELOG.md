@@ -1,3 +1,48 @@
+## 2.0.0 ( Mar 24, 2026 )
+
+### Summary
+Major modernization release. This version requires Puppet 7+ and drops support for legacy Puppet 3.x/4.x patterns.
+
+#### Features
+* Migrated to data-in-modules (Hiera 5) replacing params.pp class inheritance
+* Added `hiera.yaml` and `data/` directory with per-OS, per-kernel, and common defaults
+* Converted `array_suffix` to modern Puppet 4.x function API (`Puppet::Functions`)
+* Added typed parameter declarations to all service defines
+* Extracted shared service status resolution into `elasticsearch::service` router
+* Added GitHub Actions CI workflow replacing Travis CI
+* Added SECURITY.md with vulnerability reporting guidelines
+* Added CONTRIBUTING.md with development workflow documentation
+* Added CLAUDE.md for AI assistant context
+
+#### Modernization
+* Replaced `inherits` class inheritance with `contain` and Hiera auto-binding
+* Replaced anchor pattern with `contain` function for class containment
+* Replaced `create_resources()` with `.each` iteration and splat operator
+* Replaced `hiera_hash()` with `lookup()` function
+* Replaced deprecated `has_key()` with native `in` operator
+* Replaced `is_array()`/`is_hash()` with native `=~ Array`/`=~ Hash` type checks
+* Replaced legacy top-scope facts (`$::osfamily`) with structured facts (`$facts['os']['family']`)
+* Replaced `$elasticsearch::params::` references with direct `$elasticsearch::` access
+* Replaced `YAML.load_file` with `YAML.safe_load` in es_facts.rb
+* Replaced `File.exists?` with `File.exist?` (Ruby 3.2+ compatibility)
+* Updated RSpec tests from deprecated `should` syntax to `is_expected.to`
+
+#### Security
+* Enforced HTTPS for all repository URLs and package downloads
+* Enabled SSL certificate verification (removed --no-check-certificate/--insecure flags)
+* Used `YAML.safe_load` to prevent unsafe YAML deserialization
+
+#### Testing
+* Modernized acceptance test nodesets (CentOS 7, Debian 10/11, Ubuntu 20.04/22.04)
+* Removed outdated nodesets (CentOS 6, Debian 6/7, Ubuntu 12.x-14.x, OpenSuSE 12/13, SLES 11)
+* Updated `.fixtures.yml` to use HTTPS URLs
+
+#### Breaking Changes
+* Requires Puppet 7+ (dropped Puppet 3.x/4.x support)
+* `params.pp` reduced to only contain `logging_defaults` hash
+* All parameters previously in `params.pp` are now provided via Hiera data-in-modules
+* Service defines now require `service_ensure` and `service_enable` parameters from router
+
 ##0.9.3( Mar 24, 2015 )
 
 ###Summary

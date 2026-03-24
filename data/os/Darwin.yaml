@@ -1,0 +1,8 @@
+---
+elasticsearch::service_name: 'org.elasticsearch.elasticsearch'
+elasticsearch::service_hasrestart: true
+elasticsearch::service_hasstatus: true
+elasticsearch::service_pattern: 'elasticsearch'
+elasticsearch::service_providers: 'launchd'
+elasticsearch::defaults_location: false
+elasticsearch::pid_dir: false

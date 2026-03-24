@@ -11,27 +11,33 @@ Puppet module (`aniketmehta-elasticsearch` v2.0.0) for managing Elasticsearch no
 
 ```
 manifests/          # Puppet classes and defined types
-  init.pp           # Main elasticsearch class (entry point, typed parameters)
-  params.pp         # OS-specific parameter defaults (uses structured facts)
+  init.pp           # Main elasticsearch class (entry point, typed parameters, Hiera auto-binding)
+  params.pp         # Only contains logging_defaults hash
   instance.pp       # Per-instance resource definition
   config.pp         # Configuration management
   package.pp        # Package installation
   repo.pp           # Repository management (apt/yum/zypper, HTTPS)
-  service/          # Service management (init.pp, systemd.pp)
+  service.pp        # Service router (resolves ensure/enable, delegates to provider)
+  service/          # Provider-specific service management (init.pp, systemd.pp)
   plugin.pp         # Plugin management
   template.pp       # Index template management (input-validated)
   python.pp, ruby.pp # Client library management
+data/               # Hiera data-in-modules
+  common.yaml       # Default parameter values
+  kernel/           # Kernel-specific defaults (Linux.yaml, Darwin.yaml)
+  os/               # OS-specific defaults (RedHat.yaml, Debian.yaml, etc.)
+hiera.yaml          # Module-level Hiera 5 configuration
 lib/
   facter/           # Custom facts (es_facts.rb)
   puppet/
-    parser/functions/ # Custom Puppet functions (array_suffix.rb)
+    functions/      # Modern Puppet 4.x+ functions (array_suffix.rb)
+    parser/functions/ # Legacy function (kept for backward compat)
     provider/       # Custom providers (es_instance_conn_validator/tcp_port.rb)
     type/           # Custom types (es_instance_conn_validator.rb)
 templates/          # ERB templates for config files (elasticsearch.yml, etc.)
 spec/
   classes/          # Unit tests for classes
   defines/          # Unit tests for defined types
-  facts/            # Unit tests for custom facts
   acceptance/       # Acceptance tests (beaker/Docker-based)
 .github/workflows/  # GitHub Actions CI configuration
 ```
@@ -62,7 +68,7 @@ bundle exec rake lint && bundle exec rake syntax && bundle exec rake spec
 
 ## Testing
 
-### Unit Tests (`spec/classes/`, `spec/defines/`, `spec/facts/`)
+### Unit Tests (`spec/classes/`, `spec/defines/`)
 - Framework: `rspec-puppet` with `puppetlabs_spec_helper`
 - File naming: `NNN_description_spec.rb` (numbered for ordering)
 - Hiera data in `spec/fixtures/hiera/` with config at `spec/fixtures/hiera/hiera.yaml`
@@ -70,7 +76,7 @@ bundle exec rake lint && bundle exec rake syntax && bundle exec rake spec
 
 ### Acceptance Tests (`spec/acceptance/`)
 - Framework: `beaker` + `beaker-rspec` running in Docker containers
-- OS nodesets in `spec/acceptance/nodesets/`
+- OS nodesets in `spec/acceptance/nodesets/` (CentOS 7, Debian 10/11, Ubuntu 20.04/22.04)
 - Shared config in `spec/spec_acceptance_common.rb`
 
 ### Writing Tests
@@ -82,25 +88,30 @@ bundle exec rake lint && bundle exec rake syntax && bundle exec rake spec
 
 ### Puppet Manifests
 - Uses Puppet 7+ native type declarations on all parameters (String, Boolean, Hash, Optional, Variant)
+- Uses data-in-modules (Hiera 5) for parameter defaults — see `hiera.yaml` and `data/`
 - Uses structured facts (`$facts['os']['family']`, `$facts['kernel']`, etc.)
 - Uses `lookup()` for Hiera data (not deprecated `hiera_hash()`)
 - Uses native `'key' in $hash` syntax (not deprecated `has_key()`)
-- Resource ordering with Puppet anchors (`anchor { 'elasticsearch::begin': }`)
+- Uses native `=~ Array` / `=~ Hash` type checks (not deprecated `is_array()` / `is_hash()`)
+- Uses `contain` function for class containment (not anchor pattern)
+- Uses `.each` iteration with splat operator (not `create_resources()`)
 - Platform logic uses `case $facts['os']['family']` for Debian/RedHat/Suse
-- Supports Hiera-driven resource creation via `create_resources()`
 - All repo URLs use HTTPS; download tools enforce SSL certificate verification
 - Template names and hosts are validated against injection patterns
 
 ### Disabled Lint Checks
 The following `puppet-lint` checks are disabled (see `Rakefile`):
-- `class_inherits_from_params_class` — used by design for param inheritance
+- `class_inherits_from_params_class` — legacy check, no longer applicable
 - `single_quote_string_with_variables` — intentional in some contexts
 
 ### Ruby Code (types, providers, functions, facts)
 - Custom types go in `lib/puppet/type/`
 - Providers in `lib/puppet/provider/<type_name>/`
-- Parser functions in `lib/puppet/parser/functions/`
+- Modern functions in `lib/puppet/functions/` (preferred)
+- Legacy parser functions in `lib/puppet/parser/functions/` (avoid for new code)
 - Custom facts in `lib/facter/`
+- Uses `YAML.safe_load` (not `YAML.load_file`) for safety
+- Uses `File.exist?` (not deprecated `File.exists?`)
 - Ruby style enforced via `.rubocop.yml`
 
 ## Dependencies
@@ -128,13 +139,14 @@ GitHub Actions (`.github/workflows/ci.yml`):
 
 ## Supported Platforms
 
-RedHat/CentOS (7–9), OracleLinux (7–9), Scientific (7), Debian (10–12), Ubuntu (20.04, 22.04, 24.04), OpenSuSE (15).
+RedHat/CentOS (7-9), OracleLinux (7-9), Scientific (7), Debian (10-12), Ubuntu (20.04, 22.04, 24.04), OpenSuSE (15).
 
 ## Key Files
 
 | File | Purpose |
 |------|---------|
-| `Modulefile` | Module metadata (name, version, deps) |
+| `hiera.yaml` | Module-level Hiera 5 configuration |
+| `data/` | Hiera data-in-modules (parameter defaults) |
 | `metadata.json` | Extended metadata (OS support, authors) |
 | `.fixtures.yml` | Test fixture module dependencies |
 | `Gemfile` | Ruby gem dependencies |
@@ -143,3 +155,4 @@ RedHat/CentOS (7–9), OracleLinux (7–9), Scientific (7), Debian (10–12), Ub
 | `.rubocop.yml` | Ruby code style configuration |
 | `CONTRIBUTING.md` | Contribution guidelines and CLA requirements |
 | `CHANGELOG.md` | Version history |
+| `SECURITY.md` | Security policy and vulnerability reporting |

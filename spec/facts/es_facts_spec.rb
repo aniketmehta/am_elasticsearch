@@ -9,8 +9,9 @@ describe "ES facts" do
 
     allow(File).to receive(:directory?).with('/etc/elasticsearch').and_return(true)
     allow(Dir).to receive(:foreach).and_yield('es01')
-    allow(File).to receive(:exists?).with('/etc/elasticsearch/es01/elasticsearch.yml').and_return(true)
-    allow(YAML).to receive(:load_file).with('/etc/elasticsearch/es01/elasticsearch.yml').and_return({})
+    allow(File).to receive(:exist?).with('/etc/elasticsearch/es01/elasticsearch.yml').and_return(true)
+    allow(File).to receive(:read).with('/etc/elasticsearch/es01/elasticsearch.yml').and_return('---\n{}')
+    allow(YAML).to receive(:safe_load).and_return({})
     require 'lib/facter/es_facts'
   end
 

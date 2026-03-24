@@ -21,7 +21,7 @@ describe 'elasticsearch', :type => 'class' do
         :repo_version => '1.3'
       } end
 
-      it { is_expected.to contain_class('elasticsearch::repo').that_requires('Anchor[elasticsearch::begin]') }
+      it { is_expected.to contain_class('elasticsearch::repo') }
     end
 
 
