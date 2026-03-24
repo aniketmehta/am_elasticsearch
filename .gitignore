@@ -1,11 +1,31 @@
-.swp
-spec/fixtures/manifests
-spec/fixtures/modules
-.bundle
-.vendor
-.vagrant
-.ruby-version
-pkg/
-spec/reports/
-log
+# Editor/IDE
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Ruby
+.bundle/
+.vendor/
+vendor/
 *.lock
+.ruby-version
+.ruby-gemset
+
+# Puppet
+pkg/
+spec/fixtures/manifests/
+spec/fixtures/modules/
+
+# Vagrant
+.vagrant/
+
+# Test artifacts
+spec/reports/
+log/
+coverage/
+
+# Environment
+.env
+.env.local

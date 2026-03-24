@@ -7,20 +7,14 @@ exclude_paths = [
   "spec/**/*",
 ]
 
-require 'puppet-doc-lint/rake_task'
-PuppetDocLint.configuration.ignore_paths = exclude_paths
-
 require 'puppet-lint/tasks/puppet-lint'
 require 'puppet-syntax/tasks/puppet-syntax'
 
 PuppetSyntax.exclude_paths = exclude_paths
-PuppetSyntax.future_parser = true if ENV['FUTURE_PARSER'] == 'true'
 
+# Only disable checks that are genuinely not applicable
 disable_checks = [
-  '80chars',
   'class_inherits_from_params_class',
-  'class_parameter_defaults',
-  'documentation',
   'single_quote_string_with_variables'
 ].each { |check| PuppetLint.configuration.send("disable_#{check}") }
 
