@@ -69,17 +69,17 @@
 # * Richard Pijnenburg <mailto:richard.pijnenburg@elasticsearch.com>
 #
 define elasticsearch::instance(
-  $ensure             = $elasticsearch::ensure,
-  $status             = $elasticsearch::status,
-  $config             = undef,
-  $configdir          = undef,
-  $datadir            = undef,
-  $logging_file       = undef,
-  $logging_config     = undef,
-  $logging_template   = undef,
-  $logging_level      = $elasticsearch::default_logging_level,
-  $init_defaults      = undef,
-  $init_defaults_file = undef
+  String                          $ensure             = $elasticsearch::ensure,
+  String                          $status             = $elasticsearch::status,
+  Optional[Hash]                  $config             = undef,
+  Optional[String]                $configdir          = undef,
+  Optional[Variant[String,Array]] $datadir            = undef,
+  Optional[String]                $logging_file       = undef,
+  Optional[Hash]                  $logging_config     = undef,
+  Optional[String]                $logging_template   = undef,
+  String                          $logging_level      = $elasticsearch::default_logging_level,
+  Optional[Hash]                  $init_defaults      = undef,
+  Optional[String]                $init_defaults_file = undef
 ) {
 
   require elasticsearch::params
@@ -117,7 +117,6 @@ define elasticsearch::instance(
     if ($config == undef) {
       $instance_config = {}
     } else {
-      validate_hash($config)
       $instance_config = $config
     }
 

@@ -14,8 +14,8 @@ describe 'elasticsearch::ruby', :type => 'define' do
 
       let(:title) { rubylib }
 
-      it { should contain_elasticsearch__ruby(rubylib) }
-      it { should contain_package("ruby_#{rubylib}").with(:provider => 'gem', :name => rubylib) }
+      it { is_expected.to contain_elasticsearch__ruby(rubylib) }
+      it { is_expected.to contain_package("ruby_#{rubylib}").with(:provider => 'gem', :name => rubylib) }
 
     end
 

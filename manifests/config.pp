@@ -45,13 +45,13 @@ class elasticsearch::config {
 
     file { $elasticsearch::configdir:
       ensure => directory,
-      mode   => '0644'
+      mode   => '0755'
     }
 
     file { $elasticsearch::params::logdir:
       ensure  => 'directory',
-      group   => undef,
-      mode    => '0644',
+      group   => $elasticsearch::elasticsearch_group,
+      mode    => '0750',
       recurse => true
     }
 
@@ -82,7 +82,7 @@ class elasticsearch::config {
     if $elasticsearch::params::pid_dir {
       file { $elasticsearch::params::pid_dir:
         ensure  => 'directory',
-        group   => undef,
+        group   => $elasticsearch::elasticsearch_group,
         recurse => true
       }
     }
@@ -94,7 +94,7 @@ class elasticsearch::config {
 
     file { "${elasticsearch::configdir}/templates_import":
       ensure  => 'directory',
-      mode    => '0644',
+      mode    => '0755',
       require => [ Exec['mkdir_templates_elasticsearch'] ]
     }
 
