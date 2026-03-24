@@ -30,7 +30,7 @@ class elasticsearch::repo {
     cwd       => '/',
   }
 
-  case $::osfamily {
+  case $facts['os']['family'] {
     'Debian': {
       if !defined(Class['apt']) {
         class { 'apt': }

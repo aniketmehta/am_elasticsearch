@@ -148,7 +148,7 @@ class elasticsearch::package {
   } else {
 
     $pkg_source = undef
-    if ($::operatingsystem == 'OpenSuSE') {
+    if ($facts['os']['name'] == 'OpenSuSE') {
       $pkg_provider = 'rpm'
     } else {
       $pkg_provider = undef

@@ -188,42 +188,42 @@
 # * Richard Pijnenburg <mailto:richard.pijnenburg@elasticsearch.com>
 #
 class elasticsearch(
-  $ensure                = $elasticsearch::params::ensure,
-  $status                = $elasticsearch::params::status,
-  $restart_on_change     = $elasticsearch::params::restart_on_change,
-  $autoupgrade           = $elasticsearch::params::autoupgrade,
-  $version               = false,
-  $package_provider      = 'package',
-  $package_url           = undef,
-  $package_dir           = $elasticsearch::params::package_dir,
-  $package_name          = $elasticsearch::params::package,
-  $purge_package_dir     = $elasticsearch::params::purge_package_dir,
-  $package_dl_timeout    = $elasticsearch::params::package_dl_timeout,
-  $elasticsearch_user    = $elasticsearch::params::elasticsearch_user,
-  $elasticsearch_group   = $elasticsearch::params::elasticsearch_group,
-  $configdir             = $elasticsearch::params::configdir,
-  $purge_configdir       = $elasticsearch::params::purge_configdir,
-  $service_provider      = 'init',
-  $init_defaults         = undef,
-  $init_defaults_file    = undef,
-  $init_template         = undef,
-  $config                = undef,
-  $datadir               = $elasticsearch::params::datadir,
-  $plugindir             = $elasticsearch::params::plugindir,
-  $plugintool            = $elasticsearch::params::plugintool,
-  $java_install          = false,
-  $java_package          = undef,
-  $manage_repo           = false,
-  $repo_version          = undef,
-  $logging_file          = undef,
-  $logging_config        = undef,
-  $logging_template      = undef,
-  $default_logging_level = $elasticsearch::params::default_logging_level,
-  $repo_stage            = false,
-  $instances             = undef,
-  $instances_hiera_merge = false,
-  $plugins               = undef,
-  $plugins_hiera_merge   = false
+  String                    $ensure                = $elasticsearch::params::ensure,
+  String                    $status                = $elasticsearch::params::status,
+  Boolean                   $restart_on_change     = $elasticsearch::params::restart_on_change,
+  Boolean                   $autoupgrade           = $elasticsearch::params::autoupgrade,
+  Variant[String, Boolean]  $version               = false,
+  String                    $package_provider      = 'package',
+  Optional[String]          $package_url           = undef,
+  String                    $package_dir           = $elasticsearch::params::package_dir,
+  Variant[String, Array]    $package_name          = $elasticsearch::params::package,
+  Boolean                   $purge_package_dir     = $elasticsearch::params::purge_package_dir,
+  Integer                   $package_dl_timeout    = $elasticsearch::params::package_dl_timeout,
+  String                    $elasticsearch_user    = $elasticsearch::params::elasticsearch_user,
+  String                    $elasticsearch_group   = $elasticsearch::params::elasticsearch_group,
+  String                    $configdir             = $elasticsearch::params::configdir,
+  Boolean                   $purge_configdir       = $elasticsearch::params::purge_configdir,
+  String                    $service_provider      = 'init',
+  Optional[Hash]            $init_defaults         = undef,
+  Optional[String]          $init_defaults_file    = undef,
+  Optional[String]          $init_template         = undef,
+  Optional[Hash]            $config                = undef,
+  Variant[String, Array]    $datadir               = $elasticsearch::params::datadir,
+  String                    $plugindir             = $elasticsearch::params::plugindir,
+  String                    $plugintool            = $elasticsearch::params::plugintool,
+  Boolean                   $java_install          = false,
+  Optional[String]          $java_package          = undef,
+  Boolean                   $manage_repo           = false,
+  Optional[String]          $repo_version          = undef,
+  Optional[String]          $logging_file          = undef,
+  Optional[Hash]            $logging_config        = undef,
+  Optional[String]          $logging_template      = undef,
+  String                    $default_logging_level = $elasticsearch::params::default_logging_level,
+  Variant[String, Boolean]  $repo_stage            = false,
+  Optional[Hash]            $instances             = undef,
+  Boolean                   $instances_hiera_merge = false,
+  Optional[Hash]            $plugins               = undef,
+  Boolean                   $plugins_hiera_merge   = false
 ) inherits elasticsearch::params {
 
   anchor {'elasticsearch::begin': }
@@ -237,24 +237,15 @@ class elasticsearch(
     fail("\"${ensure}\" is not a valid ensure parameter value")
   }
 
-  # autoupgrade
-  validate_bool($autoupgrade)
-
   # service status
   if ! ($status in [ 'enabled', 'disabled', 'running', 'unmanaged' ]) {
     fail("\"${status}\" is not a valid status parameter value")
   }
 
-  # restart on change
-  validate_bool($restart_on_change)
-
-  # purge conf dir
-  validate_bool($purge_configdir)
-
   if is_array($elasticsearch::params::service_providers) {
     # Verify the service provider given is in the array
     if ! ($service_provider in $elasticsearch::params::service_providers) {
-      fail("\"${service_provider}\" is not a valid provider for \"${::operatingsystem}\"")
+      fail("\"${service_provider}\" is not a valid provider for \"${facts['os']['name']}\"")
     }
     $real_service_provider = $service_provider
   } else {
@@ -266,23 +257,9 @@ class elasticsearch(
     fail('Unable to set the version number when using package_url option.')
   }
 
-  if $ensure == 'present' {
-    # validate config hash
-    if ($config != undef) {
-      validate_hash($config)
-    }
-  }
-
-  # java install validation
-  validate_bool($java_install)
-
-  validate_bool($manage_repo)
-
   if ($manage_repo == true) {
     if $repo_version == undef {
       fail('Please fill in a repository version at $repo_version')
-    } else {
-      validate_string($repo_version)
     }
   }
 
@@ -295,30 +272,24 @@ class elasticsearch(
   class { 'elasticsearch::config': }
 
   # Hiera support for instances
-  validate_bool($instances_hiera_merge)
-
   if $instances_hiera_merge == true {
-    $x_instances = hiera_hash('elasticsearch::instances', $::elasticsearch::instances)
+    $x_instances = lookup('elasticsearch::instances', Hash, 'hash', $::elasticsearch::instances)
   } else {
     $x_instances = $instances
   }
 
   if $x_instances {
-    validate_hash($x_instances)
     create_resources('elasticsearch::instance', $x_instances)
   }
 
   # Hiera support for plugins
-  validate_bool($plugins_hiera_merge)
-
   if $plugins_hiera_merge == true {
-    $x_plugins = hiera_hash('elasticsearch::plugins', $::elasticsearch::plugins)
+    $x_plugins = lookup('elasticsearch::plugins', Hash, 'hash', $::elasticsearch::plugins)
   } else {
     $x_plugins = $plugins
   }
 
   if $x_plugins {
-    validate_hash($x_plugins)
     create_resources('elasticsearch::plugin', $x_plugins)
   }
 

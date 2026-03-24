@@ -121,16 +121,16 @@ define elasticsearch::instance(
       $instance_config = $config
     }
 
-    if(has_key($instance_config, 'node.name')) {
+    if('node.name' in $instance_config) {
       $instance_node_name = {}
-    } elsif(has_key($instance_config,'node')) {
-      if(has_key($instance_config['node'], 'name')) {
+    } elsif('node' in $instance_config) {
+      if('name' in $instance_config['node']) {
         $instance_node_name = {}
       } else {
-        $instance_node_name = { 'node.name' => "${::hostname}-${name}" }
+        $instance_node_name = { 'node.name' => "${facts['networking']['hostname']}-${name}" }
       }
     } else {
-      $instance_node_name = { 'node.name' => "${::hostname}-${name}" }
+      $instance_node_name = { 'node.name' => "${facts['networking']['hostname']}-${name}" }
     }
 
     # String or array for data dir(s)
@@ -181,10 +181,10 @@ define elasticsearch::instance(
       $main_config = { }
     }
 
-    if(has_key($instance_config, 'path.data')) {
+    if('path.data' in $instance_config) {
       $instance_datadir_config = { 'path.data' => $instance_datadir }
-    } elsif(has_key($instance_config, 'path')) {
-      if(has_key($instance_config['path'], 'data')) {
+    } elsif('path' in $instance_config) {
+      if('data' in $instance_config['path']) {
         $instance_datadir_config = { 'path' => { 'data' => $instance_datadir } }
       } else {
         $instance_datadir_config = { 'path.data' => $instance_datadir }
@@ -209,8 +209,8 @@ define elasticsearch::instance(
     file { $instance_datadir:
       ensure  => 'directory',
       owner   => $elasticsearch::elasticsearch_user,
-      group   => undef,
-      mode    => '0644',
+      group   => $elasticsearch::elasticsearch_group,
+      mode    => '0755',
       require => [ Exec["mkdir_datadir_elasticsearch_${name}"], Class['elasticsearch::package'] ],
       before  => Elasticsearch::Service[$name]
     }
@@ -224,7 +224,7 @@ define elasticsearch::instance(
 
     file { $instance_configdir:
       ensure  => 'directory',
-      mode    => '0644',
+      mode    => '0755',
       purge   => $elasticsearch::purge_configdir,
       force   => $elasticsearch::purge_configdir,
       require => [ Exec["mkdir_configdir_elasticsearch_${name}"], Class['elasticsearch::package'] ],

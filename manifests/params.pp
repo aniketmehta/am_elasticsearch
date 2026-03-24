@@ -63,7 +63,7 @@ class elasticsearch::params {
   #### Internal module values
 
   # User and Group for the files and user to run the service as.
-  case $::kernel {
+  case $facts['kernel'] {
     'Linux': {
       $elasticsearch_user  = 'elasticsearch'
       $elasticsearch_group = 'elasticsearch'
@@ -74,13 +74,13 @@ class elasticsearch::params {
     }
     default: {
       fail("\"${module_name}\" provides no user/group default value
-           for \"${::kernel}\"")
+           for \"${facts['kernel']}\"")
     }
   }
 
   # Download tool
 
-  case $::kernel {
+  case $facts['kernel'] {
     'Linux': {
       $download_tool = 'wget -O'
     }
@@ -89,12 +89,12 @@ class elasticsearch::params {
     }
     default: {
       fail("\"${module_name}\" provides no download tool default value
-           for \"${::kernel}\"")
+           for \"${facts['kernel']}\"")
     }
   }
 
   # Different path definitions
-  case $::kernel {
+  case $facts['kernel'] {
     'Linux': {
       $configdir   = '/etc/elasticsearch'
       $logdir      = '/var/log/elasticsearch'
@@ -107,12 +107,12 @@ class elasticsearch::params {
     }
     default: {
       fail("\"${module_name}\" provides no config directory default value
-           for \"${::kernel}\"")
+           for \"${facts['kernel']}\"")
     }
   }
 
   # packages
-  case $::operatingsystem {
+  case $facts['os']['name'] {
     'RedHat', 'CentOS', 'Fedora', 'Scientific', 'Amazon', 'OracleLinux', 'SLC': {
       # main application
       $package = [ 'elasticsearch' ]
@@ -126,15 +126,15 @@ class elasticsearch::params {
     }
     default: {
       fail("\"${module_name}\" provides no package default value
-            for \"${::operatingsystem}\"")
+            for \"${facts['os']['name']}\"")
     }
   }
 
   # service parameters
-  case $::operatingsystem {
+  case $facts['os']['name'] {
     'RedHat', 'CentOS', 'Fedora', 'Scientific', 'Amazon', 'OracleLinux', 'SLC': {
 
-      case $::operatingsystemmajrelease {
+      case $facts['os']['release']['major'] {
         '7': {
           $init_template     = 'elasticsearch.systemd.erb'
           $service_providers = 'systemd'
@@ -163,10 +163,10 @@ class elasticsearch::params {
       $pid_dir            = false
     }
     'Darwin': {
-      $service_name       = 'FIXME/TODO'
+      $service_name       = 'org.elasticsearch.elasticsearch'
       $service_hasrestart = true
       $service_hasstatus  = true
-      $service_pattern    = $service_name
+      $service_pattern    = 'elasticsearch'
       $service_providers  = 'launchd'
       $defaults_location  = false
       $pid_dir            = false
@@ -183,7 +183,7 @@ class elasticsearch::params {
     }
     default: {
       fail("\"${module_name}\" provides no service parameters
-            for \"${::operatingsystem}\"")
+            for \"${facts['os']['name']}\"")
     }
   }
 
