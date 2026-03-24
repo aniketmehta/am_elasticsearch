@@ -1,0 +1,4 @@
+---
+elasticsearch::elasticsearch_user: 'elasticsearch'
+elasticsearch::elasticsearch_group: 'elasticsearch'
+elasticsearch::download_tool: 'curl -o'

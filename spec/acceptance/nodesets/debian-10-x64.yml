@@ -1,0 +1,15 @@
+HOSTS:
+  debian-10-x64:
+    roles:
+      - master
+      - database
+      - dashboard
+    platform: debian-10-amd64
+    image: debian:10
+    hypervisor: docker
+    docker_cmd: '["/bin/systemd"]'
+    docker_image_commands:
+      - 'apt-get update && apt-get install -yq ruby ruby-dev libaugeas-dev augeas-lenses lsb-release wget net-tools curl gnupg'
+    docker_preserve_image: true
+CONFIG:
+  type: foss

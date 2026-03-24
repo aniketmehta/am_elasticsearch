@@ -134,7 +134,7 @@ define elasticsearch::instance(
 
     # String or array for data dir(s)
     if ($datadir == undef) {
-      if (is_array($elasticsearch::datadir)) {
+      if ($elasticsearch::datadir =~ Array) {
         $instance_datadir = array_suffix($elasticsearch::datadir, "/${name}")
       } else {
         $instance_datadir = "${elasticsearch::datadir}/${name}"
@@ -152,13 +152,13 @@ define elasticsearch::instance(
       $logging_content = undef
     } else {
 
-      if(is_hash($elasticsearch::logging_config)) {
+      if($elasticsearch::logging_config =~ Hash) {
         $main_logging_config = $elasticsearch::logging_config
       } else {
         $main_logging_config = { }
       }
 
-      if(is_hash($logging_config)) {
+      if($logging_config =~ Hash) {
         $instance_logging_config = $logging_config
       } else {
         $instance_logging_config = { }
@@ -192,7 +192,7 @@ define elasticsearch::instance(
       $instance_datadir_config = { 'path.data' => $instance_datadir }
     }
 
-    if(is_array($instance_datadir)) {
+    if($instance_datadir =~ Array) {
       $dirs = join($instance_datadir, ' ')
     } else {
       $dirs = $instance_datadir
@@ -249,7 +249,7 @@ define elasticsearch::instance(
       fail ('Only one of $init_defaults and $init_defaults_file should be defined')
     }
 
-    if (is_hash($elasticsearch::init_defaults)) {
+    if ($elasticsearch::init_defaults =~ Hash) {
       $global_init_defaults = $elasticsearch::init_defaults
     } else {
       $global_init_defaults = { }
@@ -257,7 +257,7 @@ define elasticsearch::instance(
 
     $instance_init_defaults_main = { 'CONF_DIR' => $instance_configdir, 'CONF_FILE' => "${instance_configdir}/elasticsearch.yml", 'LOG_DIR' => "/var/log/elasticsearch/${name}", 'ES_HOME' => '/usr/share/elasticsearch' }
 
-    if (is_hash($init_defaults)) {
+    if ($init_defaults =~ Hash) {
       $instance_init_defaults = $init_defaults
     } else {
       $instance_init_defaults = { }
@@ -297,7 +297,7 @@ define elasticsearch::instance(
     status             => $status,
     init_defaults      => $init_defaults_new,
     init_defaults_file => $init_defaults_file,
-    init_template      => "${module_name}/etc/init.d/${elasticsearch::params::init_template}",
+    init_template      => "${module_name}/etc/init.d/${elasticsearch::init_template_name}",
     require            => $require_service,
     before             => $before_service
   }

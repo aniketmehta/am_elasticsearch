@@ -1,15 +1,15 @@
 HOSTS:
-  centos-6-x64:
+  centos-7-x64:
     roles:
       - master
       - database
       - dashboard
-    platform: el-6-x86_64
-    image: electrical/centos:6.4
+    platform: el-7-x86_64
+    image: centos:7
     hypervisor: docker
-    docker_cmd: '["/sbin/init"]'
+    docker_cmd: '["/usr/sbin/init"]'
     docker_image_commands:
-      - 'yum install -y wget ntpdate rubygems ruby-augeas ruby-devel augeas-devel'
+      - 'yum install -y wget ntpdate rubygems ruby-devel augeas-devel'
       - 'touch /etc/sysconfig/network'
     docker_preserve_image: true
 CONFIG:

@@ -1,0 +1,11 @@
+---
+elasticsearch::package:
+  - 'elasticsearch'
+elasticsearch::service_name: 'elasticsearch'
+elasticsearch::service_hasrestart: true
+elasticsearch::service_hasstatus: true
+elasticsearch::service_pattern: 'elasticsearch'
+elasticsearch::service_providers: 'init'
+elasticsearch::defaults_location: '/etc/default'
+elasticsearch::init_template_name: 'elasticsearch.Debian.erb'
+elasticsearch::pid_dir: false
