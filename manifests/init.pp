@@ -273,7 +273,7 @@ class elasticsearch(
 
   # Hiera support for instances
   if $instances_hiera_merge == true {
-    $x_instances = lookup('elasticsearch::instances', Hash, 'hash', $::elasticsearch::instances)
+    $x_instances = lookup('elasticsearch::instances', Hash, 'hash', $elasticsearch::instances)
   } else {
     $x_instances = $instances
   }
@@ -284,7 +284,7 @@ class elasticsearch(
 
   # Hiera support for plugins
   if $plugins_hiera_merge == true {
-    $x_plugins = lookup('elasticsearch::plugins', Hash, 'hash', $::elasticsearch::plugins)
+    $x_plugins = lookup('elasticsearch::plugins', Hash, 'hash', $elasticsearch::plugins)
   } else {
     $x_plugins = $plugins
   }

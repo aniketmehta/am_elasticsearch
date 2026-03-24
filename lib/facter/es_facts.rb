@@ -21,8 +21,8 @@ module EsFacts
 
       Dir.foreach(dir_prefix) { |dir| 
         next if dir == '.'
-        if File.exists?("#{dir_prefix}/#{dir}/elasticsearch.yml")
-          config_data = YAML.load_file("#{dir_prefix}/#{dir}/elasticsearch.yml")
+        if File.exist?("#{dir_prefix}/#{dir}/elasticsearch.yml")
+          config_data = YAML.safe_load(File.read("#{dir_prefix}/#{dir}/elasticsearch.yml"), permitted_classes: [])
           unless config_data['http'].nil?
             next if config_data['http']['enabled'] == 'false'
             if config_data['http']['port'].nil?
@@ -81,7 +81,8 @@ module EsFacts
           end
 
         end
-      rescue
+      rescue StandardError => e
+        Facter.debug("Error collecting Elasticsearch facts: #{e.message}")
       end
 
     end

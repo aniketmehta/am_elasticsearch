@@ -23,7 +23,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { }
       } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
 
     end
 
@@ -33,7 +33,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { 'node.name' => 'test'   }
       } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: test\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: test\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
 
     end
 
@@ -43,7 +43,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { 'node' => { 'master' => true }  }
       } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  master: true\n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  master: true\n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
 
     end
 
@@ -53,7 +53,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { 'node' => { 'data' => false }  }
       } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  data: false\n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  data: false\n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
 
     end
 
@@ -63,7 +63,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { 'index' => { 'routing' => { 'allocation' => { 'include' => 'tag1', 'exclude' => [ 'tag2', 'tag3' ] } } }, 'node.name' => 'somename'  }
       } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nindex: \n  routing: \n    allocation: \n      exclude: \n             - tag2\n             - tag3\n      include: tag1\nnode: \n  name: somename\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nindex: \n  routing: \n    allocation: \n      exclude: \n             - tag2\n             - tag3\n      include: tag1\nnode: \n  name: somename\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
 
     end
 
@@ -73,7 +73,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { 'node' => { 'name' => 'NodeName', 'rack' => 46 }, 'boostrap.mlockall' => true, 'cluster' => { 'name' => 'ClusterName', 'routing.allocation.awareness.attributes' => 'rack' }, 'discovery.zen' => { 'ping.unicast.hosts'=> [ "host1", "host2" ], 'minimum_master_nodes' => 3, 'ping.multicast.enabled' => false }, 'gateway' => { 'expected_nodes' => 4, 'recover_after_nodes' => 3 }, 'network.host' => '123.123.123.123' }
        } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nboostrap: \n  mlockall: true\ncluster: \n  name: ClusterName\n  routing: \n    allocation: \n      awareness: \n        attributes: rack\ndiscovery: \n  zen: \n    minimum_master_nodes: 3\n    ping: \n      multicast: \n        enabled: false\n      unicast: \n        hosts: \n             - host1\n             - host2\ngateway: \n  expected_nodes: 4\n  recover_after_nodes: 3\nnetwork: \n  host: 123.123.123.123\nnode: \n  name: NodeName\n  rack: 46\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nboostrap: \n  mlockall: true\ncluster: \n  name: ClusterName\n  routing: \n    allocation: \n      awareness: \n        attributes: rack\ndiscovery: \n  zen: \n    minimum_master_nodes: 3\n    ping: \n      multicast: \n        enabled: false\n      unicast: \n        hosts: \n             - host1\n             - host2\ngateway: \n  expected_nodes: 4\n  recover_after_nodes: 3\nnetwork: \n  host: 123.123.123.123\nnode: \n  name: NodeName\n  rack: 46\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
 
     end
 
@@ -83,7 +83,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { 'node.name' => 'NodeName' }
       } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\ncluster: \n  name: somename\nnode: \n  name: NodeName\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\ncluster: \n  name: somename\nnode: \n  name: NodeName\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
 
     end
 
@@ -93,7 +93,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :config => { 'node.name' => 'NodeName', 'cluster.name' => 'ClusterName' }
       } end
 
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\ncluster: \n  name: ClusterName\nnode: \n  name: NodeName\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\ncluster: \n  name: ClusterName\nnode: \n  name: NodeName\npath: \n  data: /usr/share/elasticsearch/data/es-01\n") }
     end
 
     context "service restarts" do
@@ -115,7 +115,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         } end
         let(:pre_condition) { 'class {"elasticsearch": config => { }, restart_on_change => false }'  }
 
-        it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').without_notify }
+        it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').without_notify }
       end
 
       context "should happen restart_on_change is true (default)" do
@@ -124,7 +124,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         } end
         let(:pre_condition) { 'class {"elasticsearch": config => { }}'  }
 
-        it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:notify => "Elasticsearch::Service[es-01]") }
+        it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:notify => "Elasticsearch::Service[es-01]") }
       end
 
     end
@@ -137,21 +137,21 @@ describe 'elasticsearch::instance', :type => 'define' do
 
     context "default" do
       let(:pre_condition) { 'class {"elasticsearch": }'  }
-      it { should contain_exec('mkdir_configdir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01').with(:ensure => 'directory') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml') }
-      it { should contain_file('/etc/elasticsearch/es-01/logging.yml') }
+      it { is_expected.to contain_exec('mkdir_configdir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01').with(:ensure => 'directory') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/logging.yml') }
     end
 
     context "Set in main class" do
       let(:pre_condition) { 'class {"elasticsearch": configdir => "/etc/elasticsearch-config" }'  }
 
-      it { should contain_exec('mkdir_configdir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch-config').with(:ensure => 'directory') }
-      it { should contain_file('/etc/elasticsearch-config/templates_import').with(:ensure => 'directory') }
-      it { should contain_file('/etc/elasticsearch-config/es-01').with(:ensure => 'directory') }
-      it { should contain_file('/etc/elasticsearch-config/es-01/elasticsearch.yml') }
-      it { should contain_file('/etc/elasticsearch-config/es-01/logging.yml') }
+      it { is_expected.to contain_exec('mkdir_configdir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config').with(:ensure => 'directory') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config/templates_import').with(:ensure => 'directory') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config/es-01').with(:ensure => 'directory') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config/es-01/elasticsearch.yml') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config/es-01/logging.yml') }
     end
 
     context "set in instance" do
@@ -160,11 +160,11 @@ describe 'elasticsearch::instance', :type => 'define' do
         :configdir => '/etc/elasticsearch-config/es-01'
       } end
 
-      it { should contain_exec('mkdir_configdir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch').with(:ensure => 'directory') }
-      it { should contain_file('/etc/elasticsearch-config/es-01').with(:ensure => 'directory') }
-      it { should contain_file('/etc/elasticsearch-config/es-01/elasticsearch.yml') }
-      it { should contain_file('/etc/elasticsearch-config/es-01/logging.yml') }
+      it { is_expected.to contain_exec('mkdir_configdir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch').with(:ensure => 'directory') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config/es-01').with(:ensure => 'directory') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config/es-01/elasticsearch.yml') }
+      it { is_expected.to contain_file('/etc/elasticsearch-config/es-01/logging.yml') }
     end
 
   end
@@ -184,7 +184,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :common => ''
       } end
 
-      it { should contain_elasticsearch__service('es-01').with(:init_template => 'elasticsearch/etc/init.d/elasticsearch.Debian.erb', :init_defaults => {"CONF_DIR"=>"/etc/elasticsearch/es-01", "CONF_FILE"=>"/etc/elasticsearch/es-01/elasticsearch.yml", "LOG_DIR"=>"/var/log/elasticsearch/es-01", "ES_HOME"=>"/usr/share/elasticsearch"}) }
+      it { is_expected.to contain_elasticsearch__service('es-01').with(:init_template => 'elasticsearch/etc/init.d/elasticsearch.Debian.erb', :init_defaults => {"CONF_DIR"=>"/etc/elasticsearch/es-01", "CONF_FILE"=>"/etc/elasticsearch/es-01/elasticsearch.yml", "LOG_DIR"=>"/var/log/elasticsearch/es-01", "ES_HOME"=>"/usr/share/elasticsearch"}) }
     end
 
     context "Redhat based" do
@@ -198,7 +198,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :common => ''
       } end
 
-      it { should contain_elasticsearch__service('es-01').with(:init_template => 'elasticsearch/etc/init.d/elasticsearch.RedHat.erb', :init_defaults => {"CONF_DIR"=>"/etc/elasticsearch/es-01", "CONF_FILE"=>"/etc/elasticsearch/es-01/elasticsearch.yml", "LOG_DIR"=>"/var/log/elasticsearch/es-01", "ES_HOME"=>"/usr/share/elasticsearch"}) }
+      it { is_expected.to contain_elasticsearch__service('es-01').with(:init_template => 'elasticsearch/etc/init.d/elasticsearch.RedHat.erb', :init_defaults => {"CONF_DIR"=>"/etc/elasticsearch/es-01", "CONF_FILE"=>"/etc/elasticsearch/es-01/elasticsearch.yml", "LOG_DIR"=>"/var/log/elasticsearch/es-01", "ES_HOME"=>"/usr/share/elasticsearch"}) }
     end
 
     context "OpenSuse based" do
@@ -212,7 +212,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :common => ''
       } end
 
-      it { should contain_elasticsearch__service('es-01').with(:init_template => 'elasticsearch/etc/init.d/elasticsearch.systemd.erb', :init_defaults => {"CONF_DIR"=>"/etc/elasticsearch/es-01", "CONF_FILE"=>"/etc/elasticsearch/es-01/elasticsearch.yml", "LOG_DIR"=>"/var/log/elasticsearch/es-01", "ES_HOME"=>"/usr/share/elasticsearch"}) }
+      it { is_expected.to contain_elasticsearch__service('es-01').with(:init_template => 'elasticsearch/etc/init.d/elasticsearch.systemd.erb', :init_defaults => {"CONF_DIR"=>"/etc/elasticsearch/es-01", "CONF_FILE"=>"/etc/elasticsearch/es-01/elasticsearch.yml", "LOG_DIR"=>"/var/log/elasticsearch/es-01", "ES_HOME"=>"/usr/share/elasticsearch"}) }
     end
 
   end
@@ -232,18 +232,18 @@ describe 'elasticsearch::instance', :type => 'define' do
     let(:pre_condition) { 'class {"elasticsearch": }'  }
 
     context "default" do
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n" ) }
-      it { should contain_file('/usr/share/elasticsearch/data/es-01').with( :ensure => 'directory') }
-      it { should contain_file('/usr/share/elasticsearch/data').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /usr/share/elasticsearch/data/es-01\n" ) }
+      it { is_expected.to contain_file('/usr/share/elasticsearch/data/es-01').with( :ensure => 'directory') }
+      it { is_expected.to contain_file('/usr/share/elasticsearch/data').with( :ensure => 'directory') }
     end
 
     context "single from main config " do
       let(:pre_condition) { 'class {"elasticsearch": datadir => "/var/lib/elasticsearch-data" }'  }
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch-data/es-01\n" ) }
-      it { should contain_file('/var/lib/elasticsearch-data').with( :ensure => 'directory') }
-      it { should contain_file('/var/lib/elasticsearch-data/es-01').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch-data/es-01\n" ) }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data').with( :ensure => 'directory') }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data/es-01').with( :ensure => 'directory') }
     end
 
     context "single from instance config" do
@@ -252,19 +252,19 @@ describe 'elasticsearch::instance', :type => 'define' do
         :datadir => '/var/lib/elasticsearch/data'
       } end
 
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n" ) }
-      it { should contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n" ) }
+      it { is_expected.to contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
     end
 
     context "multiple from main config" do
       let(:pre_condition) { 'class {"elasticsearch": datadir => [ "/var/lib/elasticsearch-data01", "/var/lib/elasticsearch-data02"] }'  }
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: \n      - /var/lib/elasticsearch-data01/es-01\n      - /var/lib/elasticsearch-data02/es-01\n" ) }
-      it { should contain_file('/var/lib/elasticsearch-data01').with( :ensure => 'directory') }
-      it { should contain_file('/var/lib/elasticsearch-data01/es-01').with( :ensure => 'directory') }
-      it { should contain_file('/var/lib/elasticsearch-data02').with( :ensure => 'directory') }
-      it { should contain_file('/var/lib/elasticsearch-data02/es-01').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: \n      - /var/lib/elasticsearch-data01/es-01\n      - /var/lib/elasticsearch-data02/es-01\n" ) }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data01').with( :ensure => 'directory') }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data01/es-01').with( :ensure => 'directory') }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data02').with( :ensure => 'directory') }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data02/es-01').with( :ensure => 'directory') }
     end
 
     context "multiple from instance config" do
@@ -273,10 +273,10 @@ describe 'elasticsearch::instance', :type => 'define' do
         :datadir => ['/var/lib/elasticsearch-data/01', '/var/lib/elasticsearch-data/02']
       } end
 
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: \n      - /var/lib/elasticsearch-data/01\n      - /var/lib/elasticsearch-data/02\n" ) }
-      it { should contain_file('/var/lib/elasticsearch-data/01').with( :ensure => 'directory') }
-      it { should contain_file('/var/lib/elasticsearch-data/02').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: \n      - /var/lib/elasticsearch-data/01\n      - /var/lib/elasticsearch-data/02\n" ) }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data/01').with( :ensure => 'directory') }
+      it { is_expected.to contain_file('/var/lib/elasticsearch-data/02').with( :ensure => 'directory') }
     end
 
    context "Conflicting setting path.data" do
@@ -286,10 +286,10 @@ describe 'elasticsearch::instance', :type => 'define' do
        :config  => { 'path.data' => '/var/lib/elasticsearch/otherdata' }
      } end
 
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n" ) }
-      it { should contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
-      it { should_not contain_file('/var/lib/elasticsearch/otherdata').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n" ) }
+      it { is_expected.to contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
+      it { is_expected.not_to contain_file('/var/lib/elasticsearch/otherdata').with( :ensure => 'directory') }
    end
 
    context "Conflicting setting path => data" do
@@ -299,10 +299,10 @@ describe 'elasticsearch::instance', :type => 'define' do
        :config  => { 'path' => { 'data' => '/var/lib/elasticsearch/otherdata' } }
      } end
 
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n" ) }
-      it { should contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
-      it { should_not contain_file('/var/lib/elasticsearch/otherdata').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n" ) }
+      it { is_expected.to contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
+      it { is_expected.not_to contain_file('/var/lib/elasticsearch/otherdata').with( :ensure => 'directory') }
    end
 
    context "With other path options defined" do
@@ -312,9 +312,9 @@ describe 'elasticsearch::instance', :type => 'define' do
        :config  => { 'path' => { 'home' => '/var/lib/elasticsearch' } }
      } end
 
-      it { should contain_exec('mkdir_datadir_elasticsearch_es-01') }
-      it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n  home: /var/lib/elasticsearch\n" ) }
-      it { should contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
+      it { is_expected.to contain_exec('mkdir_datadir_elasticsearch_es-01') }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:content => "### MANAGED BY PUPPET ###\n---\nnode: \n  name: elasticsearch001-es-01\npath: \n  data: /var/lib/elasticsearch/data\n  home: /var/lib/elasticsearch\n" ) }
+      it { is_expected.to contain_file('/var/lib/elasticsearch/data').with( :ensure => 'directory') }
    end
 
 
@@ -335,7 +335,7 @@ describe 'elasticsearch::instance', :type => 'define' do
     let(:pre_condition) { 'class {"elasticsearch": }'  }
 
     context "default" do
-      it { should contain_file('/etc/elasticsearch/es-01/logging.yml').with_content(/^logger.index.search.slowlog: TRACE, index_search_slow_log_file$/).with(:source => nil) }
+      it { is_expected.to contain_file('/etc/elasticsearch/es-01/logging.yml').with_content(/^logger.index.search.slowlog: TRACE, index_search_slow_log_file$/).with(:source => nil) }
     end
 
     context "from main class" do
@@ -343,13 +343,13 @@ describe 'elasticsearch::instance', :type => 'define' do
       context "config" do
         let(:pre_condition) { 'class {"elasticsearch": logging_config => { "index.search.slowlog" => "DEBUG, index_search_slow_log_file" } }'  }
 
-        it { should contain_file('/etc/elasticsearch/es-01/logging.yml').with_content(/^logger.index.search.slowlog: DEBUG, index_search_slow_log_file$/).with(:source => nil) }
+        it { is_expected.to contain_file('/etc/elasticsearch/es-01/logging.yml').with_content(/^logger.index.search.slowlog: DEBUG, index_search_slow_log_file$/).with(:source => nil) }
       end
 
       context "logging file " do
         let(:pre_condition) { 'class {"elasticsearch": logging_file => "puppet:///path/to/logging.yml" }'  }
 
-        it { should contain_file('/etc/elasticsearch/es-01/logging.yml').with(:source => 'puppet:///path/to/logging.yml', :content => nil) }
+        it { is_expected.to contain_file('/etc/elasticsearch/es-01/logging.yml').with(:source => 'puppet:///path/to/logging.yml', :content => nil) }
       end
 
     end
@@ -363,7 +363,7 @@ describe 'elasticsearch::instance', :type => 'define' do
           :logging_config => { 'index.search.slowlog' => 'INFO, index_search_slow_log_file' }
         } end
 
-        it { should contain_file('/etc/elasticsearch/es-01/logging.yml').with_content(/^logger.index.search.slowlog: INFO, index_search_slow_log_file$/).with(:source => nil) }
+        it { is_expected.to contain_file('/etc/elasticsearch/es-01/logging.yml').with_content(/^logger.index.search.slowlog: INFO, index_search_slow_log_file$/).with(:source => nil) }
       end
 
       context "logging file " do
@@ -371,7 +371,7 @@ describe 'elasticsearch::instance', :type => 'define' do
           :logging_file => 'puppet:///path/to/logging.yml'
         } end
 
-        it { should contain_file('/etc/elasticsearch/es-01/logging.yml').with(:source => 'puppet:///path/to/logging.yml', :content => nil) }
+        it { is_expected.to contain_file('/etc/elasticsearch/es-01/logging.yml').with(:source => 'puppet:///path/to/logging.yml', :content => nil) }
       end
 
     end
@@ -392,10 +392,10 @@ describe 'elasticsearch::instance', :type => 'define' do
 
     let(:pre_condition) { 'class {"elasticsearch": elasticsearch_user => "myesuser", elasticsearch_group => "myesgroup" }'  }
 
-    it { should contain_file('/usr/share/elasticsearch/data/es-01').with(:owner => 'myesuser') }
-    it { should contain_file('/etc/elasticsearch/es-01').with(:owner => 'myesuser', :group => 'myesgroup') }
-    it { should contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:owner => 'myesuser', :group => 'myesgroup') }
-    it { should contain_file('/etc/elasticsearch/es-01/logging.yml').with(:owner => 'myesuser', :group => 'myesgroup') }
+    it { is_expected.to contain_file('/usr/share/elasticsearch/data/es-01').with(:owner => 'myesuser') }
+    it { is_expected.to contain_file('/etc/elasticsearch/es-01').with(:owner => 'myesuser', :group => 'myesgroup') }
+    it { is_expected.to contain_file('/etc/elasticsearch/es-01/elasticsearch.yml').with(:owner => 'myesuser', :group => 'myesgroup') }
+    it { is_expected.to contain_file('/etc/elasticsearch/es-01/logging.yml').with(:owner => 'myesuser', :group => 'myesgroup') }
   end
 
     context "setting different service status then main class" do
@@ -408,7 +408,7 @@ describe 'elasticsearch::instance', :type => 'define' do
         :status => 'running'
       } end
 
-      it { should contain_service('elasticsearch-instance-es-01').with(:ensure => 'running', :enable => false) }
+      it { is_expected.to contain_service('elasticsearch-instance-es-01').with(:ensure => 'running', :enable => false) }
 
     end
 

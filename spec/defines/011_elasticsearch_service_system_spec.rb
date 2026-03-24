@@ -21,9 +21,9 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
       :status => 'enabled'
     } end
 
-    it { should contain_elasticsearch__service__systemd('es-01') }
-    it { should contain_exec('systemd_reload_es-01').with(:command => '/bin/systemctl daemon-reload') }
-    it { should contain_service('elasticsearch-instance-es-01').with(:ensure => 'running', :enable => true, :provider => 'systemd') }
+    it { is_expected.to contain_elasticsearch__service__systemd('es-01') }
+    it { is_expected.to contain_exec('systemd_reload_es-01').with(:command => '/bin/systemctl daemon-reload') }
+    it { is_expected.to contain_service('elasticsearch-instance-es-01').with(:ensure => 'running', :enable => true, :provider => 'systemd') }
   end
 
   context "Remove service" do
@@ -32,9 +32,9 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
       :ensure => 'absent'
     } end
 
-    it { should contain_elasticsearch__service__systemd('es-01') }
-    it { should contain_exec('systemd_reload_es-01').with(:command => '/bin/systemctl daemon-reload') }
-    it { should contain_service('elasticsearch-instance-es-01').with(:ensure => 'stopped', :enable => false, :provider => 'systemd') }
+    it { is_expected.to contain_elasticsearch__service__systemd('es-01') }
+    it { is_expected.to contain_exec('systemd_reload_es-01').with(:command => '/bin/systemctl daemon-reload') }
+    it { is_expected.to contain_service('elasticsearch-instance-es-01').with(:ensure => 'stopped', :enable => false, :provider => 'systemd') }
   end
 
   context "unmanaged" do
@@ -43,10 +43,10 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
       :status => 'unmanaged'
     } end
 
-    it { should contain_elasticsearch__service__systemd('es-01') }
-    it { should_not contain_service('elasticsearch-instance-es-01') }
-    it { should_not contain_file('/usr/lib/systemd/system/elasticsearch-es-01.service') }
-    it { should_not contain_file('/etc/sysconfig/elasticsearch-es-01') }
+    it { is_expected.to contain_elasticsearch__service__systemd('es-01') }
+    it { is_expected.not_to contain_service('elasticsearch-instance-es-01') }
+    it { is_expected.not_to contain_file('/usr/lib/systemd/system/elasticsearch-es-01.service') }
+    it { is_expected.not_to contain_file('/etc/sysconfig/elasticsearch-es-01') }
 
   end
 
@@ -59,7 +59,7 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
 	:init_defaults_file => 'puppet:///path/to/initdefaultsfile'
       } end
 
-      it { should contain_file('/etc/sysconfig/elasticsearch-es-01').with(:source => 'puppet:///path/to/initdefaultsfile', :before => 'Service[elasticsearch-instance-es-01]') }
+      it { is_expected.to contain_file('/etc/sysconfig/elasticsearch-es-01').with(:source => 'puppet:///path/to/initdefaultsfile', :before => 'Service[elasticsearch-instance-es-01]') }
     end
 
     context "Set via hash" do
@@ -69,7 +69,7 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
 	:init_defaults => {'ES_HOME' => '/usr/share/elasticsearch' }
       } end
 
-      it { should contain_augeas('defaults_es-01').with(:incl => '/etc/sysconfig/elasticsearch-es-01', :changes => "set ES_GROUP 'elasticsearch'\nset ES_HOME '/usr/share/elasticsearch'\nset ES_USER 'elasticsearch'\nset MAX_OPEN_FILES '65535'\n", :before => 'Service[elasticsearch-instance-es-01]') }
+      it { is_expected.to contain_augeas('defaults_es-01').with(:incl => '/etc/sysconfig/elasticsearch-es-01', :changes => "set ES_GROUP 'elasticsearch'\nset ES_HOME '/usr/share/elasticsearch'\nset ES_USER 'elasticsearch'\nset MAX_OPEN_FILES '65535'\n", :before => 'Service[elasticsearch-instance-es-01]') }
     end
 
     context "No restart when 'restart_on_change' is false" do
@@ -82,7 +82,7 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
 	  :init_defaults_file => 'puppet:///path/to/initdefaultsfile'
         } end
 
-        it { should contain_file('/etc/sysconfig/elasticsearch-es-01').with(:source => 'puppet:///path/to/initdefaultsfile', :notify => 'Exec[systemd_reload_es-01]', :before => 'Service[elasticsearch-instance-es-01]') }
+        it { is_expected.to contain_file('/etc/sysconfig/elasticsearch-es-01').with(:source => 'puppet:///path/to/initdefaultsfile', :notify => 'Exec[systemd_reload_es-01]', :before => 'Service[elasticsearch-instance-es-01]') }
       end
 
       context "Set via hash" do
@@ -92,7 +92,7 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
   	  :init_defaults => {'ES_HOME' => '/usr/share/elasticsearch' }
         } end
 
-        it { should contain_augeas('defaults_es-01').with(:incl => '/etc/sysconfig/elasticsearch-es-01', :changes => "set ES_GROUP 'elasticsearch'\nset ES_HOME '/usr/share/elasticsearch'\nset ES_USER 'elasticsearch'\nset MAX_OPEN_FILES '65535'\n", :notify => 'Exec[systemd_reload_es-01]', :before => 'Service[elasticsearch-instance-es-01]') }
+        it { is_expected.to contain_augeas('defaults_es-01').with(:incl => '/etc/sysconfig/elasticsearch-es-01', :changes => "set ES_GROUP 'elasticsearch'\nset ES_HOME '/usr/share/elasticsearch'\nset ES_USER 'elasticsearch'\nset MAX_OPEN_FILES '65535'\n", :notify => 'Exec[systemd_reload_es-01]', :before => 'Service[elasticsearch-instance-es-01]') }
       end
 
     end
@@ -109,7 +109,7 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
 	:init_template => 'elasticsearch/etc/init.d/elasticsearch.systemd.erb'
       } end
 
-      it { should contain_file('/usr/lib/systemd/system/elasticsearch-es-01.service').with(:before => 'Service[elasticsearch-instance-es-01]') }
+      it { is_expected.to contain_file('/usr/lib/systemd/system/elasticsearch-es-01.service').with(:before => 'Service[elasticsearch-instance-es-01]') }
     end
 
     context "No restart when 'restart_on_change' is false" do
@@ -121,7 +121,7 @@ describe 'elasticsearch::service::systemd', :type => 'define' do
 	:init_template => 'elasticsearch/etc/init.d/elasticsearch.systemd.erb'
       } end
 
-      it { should contain_file('/usr/lib/systemd/system/elasticsearch-es-01.service').with(:notify => 'Exec[systemd_reload_es-01]', :before => 'Service[elasticsearch-instance-es-01]') }
+      it { is_expected.to contain_file('/usr/lib/systemd/system/elasticsearch-es-01.service').with(:notify => 'Exec[systemd_reload_es-01]', :before => 'Service[elasticsearch-instance-es-01]') }
 
     end
 

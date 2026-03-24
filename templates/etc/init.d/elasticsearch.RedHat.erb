@@ -46,8 +46,8 @@ export ES_CLASSPATH
 lockfile=/var/lock/subsys/$prog
 
 # backwards compatibility for old config sysconfig files, pre 0.90.1
-if [ -n $USER ] && [ -z $ES_USER ] ; then
-   ES_USER=$USER
+if [ -n "$USER" ] && [ -z "$ES_USER" ] ; then
+   ES_USER="$USER"
 fi
 
 checkJava() {
